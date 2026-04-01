@@ -30,6 +30,10 @@ import kotlin.math.sin
 
 class ShadowRenderer {
 
+    companion object {
+        private const val MAX_BITMAP_DIMENSION = 2048
+    }
+
     private val pathBuilder = SuperellipsePath()
 
     private val dropShadowCache = mutableMapOf<Int, ShadowBitmapEntry>()
@@ -72,17 +76,26 @@ class ShadowRenderer {
                 ?: return@forEachIndexed
 
             reusableDrawPaint.reset()
+            reusableDrawPaint.isFilterBitmap = entry.scale < 1f
             // ARGB_8888: color already baked into bitmap
             if (config.blendMode != SglBlendMode.SRC_OVER) {
                 reusableDrawPaint.xfermode = config.blendMode.toXfermode()
             }
 
-            canvas.drawBitmap(
-                entry.bitmap,
-                entry.offsetX + config.offsetX,
-                entry.offsetY + config.offsetY,
-                reusableDrawPaint
-            )
+            if (entry.scale < 1f) {
+                canvas.save()
+                canvas.translate(entry.offsetX + config.offsetX, entry.offsetY + config.offsetY)
+                canvas.scale(1f / entry.scale, 1f / entry.scale)
+                canvas.drawBitmap(entry.bitmap, 0f, 0f, reusableDrawPaint)
+                canvas.restore()
+            } else {
+                canvas.drawBitmap(
+                    entry.bitmap,
+                    entry.offsetX + config.offsetX,
+                    entry.offsetY + config.offsetY,
+                    reusableDrawPaint
+                )
+            }
         }
 
         pruneCache(dropShadowCache, shadows.count { it.type == ShadowType.DROP })
@@ -152,9 +165,15 @@ class ShadowRenderer {
         val spread = config.spreadRadius
         val padding = blur + abs(spread) + maxOf(abs(config.offsetX), abs(config.offsetY))
 
-        val bmpWidth = ceil(viewBounds.width() + 2 * padding).toInt()
-        val bmpHeight = ceil(viewBounds.height() + 2 * padding).toInt()
-        if (bmpWidth <= 0 || bmpHeight <= 0) return null
+        val rawWidth = ceil(viewBounds.width() + 2 * padding).toInt()
+        val rawHeight = ceil(viewBounds.height() + 2 * padding).toInt()
+        if (rawWidth <= 0 || rawHeight <= 0) return null
+
+        val scale = if (rawWidth > MAX_BITMAP_DIMENSION || rawHeight > MAX_BITMAP_DIMENSION) {
+            MAX_BITMAP_DIMENSION.toFloat() / maxOf(rawWidth, rawHeight)
+        } else 1f
+        val bmpWidth = (rawWidth * scale).toInt().coerceAtLeast(1)
+        val bmpHeight = (rawHeight * scale).toInt().coerceAtLeast(1)
 
         val bitmap = existing?.bitmap?.let { bmp ->
             if (bmp.width == bmpWidth && bmp.height == bmpHeight && !bmp.isRecycled && bmp.config == Bitmap.Config.ARGB_8888) {
@@ -167,6 +186,7 @@ class ShadowRenderer {
         } ?: Bitmap.createBitmap(bmpWidth, bmpHeight, Bitmap.Config.ARGB_8888)
 
         val bmpCanvas = Canvas(bitmap)
+        if (scale < 1f) bmpCanvas.scale(scale, scale)
         val shapeBounds = RectF(padding, padding, padding + viewBounds.width(), padding + viewBounds.height())
 
         val shapePath = if (spread != 0f) {
@@ -192,7 +212,8 @@ class ShadowRenderer {
             viewBounds = RectF(viewBounds),
             cornerConfig = cornerConfig,
             offsetX = -padding,
-            offsetY = -padding
+            offsetY = -padding,
+            scale = scale
         )
         dropShadowCache[index] = entry
         return entry
@@ -404,6 +425,7 @@ class ShadowRenderer {
         val viewBounds: RectF,
         val cornerConfig: CornerRadiusConfig,
         val offsetX: Float,
-        val offsetY: Float
+        val offsetY: Float,
+        val scale: Float = 1f
     )
 }

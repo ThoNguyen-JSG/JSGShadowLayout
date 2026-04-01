@@ -24,6 +24,10 @@ import kotlin.math.sin
 
 class GradientRenderer {
 
+    companion object {
+        private const val MAX_BITMAP_DIMENSION = 2048
+    }
+
     private val pathBuilder = SuperellipsePath()
 
     private val shaderCache = mutableMapOf<Int, ShaderCacheEntry>()
@@ -196,21 +200,23 @@ class GradientRenderer {
 
     /** Pre-renders diamond gradient to bitmap. Caller is responsible for lifecycle. */
     private fun createDiamondBitmap(config: GradientConfig, width: Int, height: Int): Bitmap {
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val bmpW = width.coerceAtMost(MAX_BITMAP_DIMENSION)
+        val bmpH = height.coerceAtMost(MAX_BITMAP_DIMENSION)
+        val bitmap = Bitmap.createBitmap(bmpW, bmpH, Bitmap.Config.ARGB_8888)
         val colors = config.safeColors.toIntArray()
         val positions = config.safePositions?.toFloatArray()
             ?: FloatArray(colors.size) { it.toFloat() / (colors.size - 1) }
 
-        val cx = config.centerX * width
-        val cy = config.centerY * height
-        val rx = (config.radiusX * width).coerceAtLeast(1f)
-        val ry = (config.radiusY * height).coerceAtLeast(1f)
+        val cx = config.centerX * bmpW
+        val cy = config.centerY * bmpH
+        val rx = (config.radiusX * bmpW).coerceAtLeast(1f)
+        val ry = (config.radiusY * bmpH).coerceAtLeast(1f)
         val cosR = cos(Math.toRadians(config.rotation.toDouble())).toFloat()
         val sinR = sin(Math.toRadians(config.rotation.toDouble())).toFloat()
 
-        val pixels = IntArray(width * height)
-        for (y in 0 until height) {
-            for (x in 0 until width) {
+        val pixels = IntArray(bmpW * bmpH)
+        for (y in 0 until bmpH) {
+            for (x in 0 until bmpW) {
                 var dx = x.toFloat() - cx
                 var dy = y.toFloat() - cy
                 if (config.rotation != 0f) {
@@ -220,10 +226,10 @@ class GradientRenderer {
                     dy = rdy
                 }
                 val dist = max(abs(dx) / rx, abs(dy) / ry).coerceIn(0f, 1f)
-                pixels[y * width + x] = interpolateColor(dist, colors, positions)
+                pixels[y * bmpW + x] = interpolateColor(dist, colors, positions)
             }
         }
-        bitmap.setPixels(pixels, 0, width, 0, 0, width, height)
+        bitmap.setPixels(pixels, 0, bmpW, 0, 0, bmpW, bmpH)
         return bitmap
     }
 
