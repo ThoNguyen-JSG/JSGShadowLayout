@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/demo_bg">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:title="@string/catalog_background_title"
+        app:titleTextColor="@color/black"
+        app:navigationIcon="?attr/homeAsUpIndicator" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- ===== PRESETS ===== -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/section_presets"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="@color/demo_section_title" />
+
+            <!-- Row 1 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <!-- Solid Color -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:orientation="vertical"
+                    android:gravity="center_horizontal">
+
+                    <com.jsg.shadowlayout.JSGShadowLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="80dp"
+                        app:sl_cornerRadius="16dp"
+                        app:sl_solidBackgroundColor="@color/bg_blue"
+                        app:sl_shadow1BlurRadius="8dp"
+                        app:sl_shadow1OffsetY="3dp"
+                        app:sl_shadow1Color="#40000000">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:text="@string/preset_solid_color" android:textSize="13sp" android:textColor="@color/white" />
+                    </com.jsg.shadowlayout.JSGShadowLayout>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="solidBG=#2196F3" android:textSize="11sp" android:textColor="#99000000" />
+                </LinearLayout>
+
+                <!-- Gradient BG -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:orientation="vertical"
+                    android:gravity="center_horizontal">
+
+                    <com.jsg.shadowlayout.JSGShadowLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="80dp"
+                        app:sl_cornerRadius="16dp"
+                        app:sl_gradientType="linear"
+                        app:sl_gradientStartColor="@color/gradient_blue"
+                        app:sl_gradientEndColor="@color/gradient_purple"
+                        app:sl_shadow1BlurRadius="8dp"
+                        app:sl_shadow1OffsetY="3dp"
+                        app:sl_shadow1Color="#40000000">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:text="@string/preset_gradient_bg" android:textSize="13sp" android:textColor="@color/white" />
+                    </com.jsg.shadowlayout.JSGShadowLayout>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="linear blue→purple" android:textSize="11sp" android:textColor="#99000000" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Row 2: Drawable presets (configured in code) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="horizontal"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:orientation="vertical"
+                    android:gravity="center_horizontal">
+
+                    <com.jsg.shadowlayout.JSGShadowLayout
+                        android:id="@+id/presetDrawable"
+                        android:layout_width="match_parent"
+                        android:layout_height="80dp"
+                        app:sl_cornerRadius="16dp"
+                        app:sl_shadow1BlurRadius="8dp"
+                        app:sl_shadow1OffsetY="3dp"
+                        app:sl_shadow1Color="#40000000">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:text="@string/preset_drawable_bg" android:textSize="13sp" android:textColor="@color/white" />
+                    </com.jsg.shadowlayout.JSGShadowLayout>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="setBgDrawableRes (code)" android:textSize="11sp" android:textColor="#99000000" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:orientation="vertical"
+                    android:gravity="center_horizontal">
+
+                    <com.jsg.shadowlayout.JSGShadowLayout
+                        android:id="@+id/presetGradientOverDrawable"
+                        android:layout_width="match_parent"
+                        android:layout_height="80dp"
+                        app:sl_cornerRadius="16dp"
+                        app:sl_shadow1BlurRadius="8dp"
+                        app:sl_shadow1OffsetY="3dp"
+                        app:sl_shadow1Color="#40000000">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:text="@string/preset_gradient_over_drawable" android:textSize="13sp" android:textColor="@color/white" />
+                    </com.jsg.shadowlayout.JSGShadowLayout>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="drawable + gradient overlay" android:textSize="11sp" android:textColor="#99000000" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ===== INTERACTIVE ===== -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:text="@string/section_interactive"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="@color/demo_section_title" />
+
+            <!-- Preview -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:padding="24dp">
+
+                <com.jsg.shadowlayout.JSGShadowLayout
+                    android:id="@+id/previewBg"
+                    android:layout_width="match_parent"
+                    android:layout_height="120dp"
+                    app:sl_cornerRadius="16dp"
+                    app:sl_solidBackgroundColor="@color/bg_blue"
+                    app:sl_shadow1BlurRadius="10dp"
+                    app:sl_shadow1OffsetY="4dp"
+                    app:sl_shadow1Color="#40000000">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:text="@string/sample_content" android:textSize="16sp" android:textColor="@color/white" />
+                </com.jsg.shadowlayout.JSGShadowLayout>
+            </FrameLayout>
+
+            <!-- Background Type -->
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/bgTypeToggle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                app:singleSelection="true"
+                app:selectionRequired="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSolid"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/label_solid" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGradient"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/label_gradient" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDrawable"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/label_drawable" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <!-- Solid color chips -->
+            <LinearLayout
+                android:id="@+id/solidColorRow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal" />
+
+            <!-- Gradient controls (hidden by default) -->
+            <LinearLayout
+                android:id="@+id/gradientControls"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout android:id="@+id/gradStartColorRow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal" />
+                <LinearLayout android:id="@+id/gradEndColorRow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal" />
+            </LinearLayout>
+
+            <!-- Drawable buttons (hidden by default) -->
+            <LinearLayout
+                android:id="@+id/drawableControls"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnLandscape"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:text="Landscape" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAvatar"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Avatar" />
+            </LinearLayout>
+
+            <!-- Corner Radius -->
+            <TextView android:id="@+id/labelCorner" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:textSize="14sp" />
+            <com.google.android.material.slider.Slider android:id="@+id/sliderCorner" android:layout_width="match_parent" android:layout_height="wrap_content" android:valueFrom="0" android:valueTo="48" android:value="16" android:stepSize="1" />
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
