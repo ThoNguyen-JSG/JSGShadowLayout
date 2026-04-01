@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <declare-styleable name="JSGShadowLayout">
+        <!-- Corner radius -->
+        <attr name="sl_cornerRadius" format="dimension" />
+        <attr name="sl_cornerRadiusTopLeft" format="dimension" />
+        <attr name="sl_cornerRadiusTopRight" format="dimension" />
+        <attr name="sl_cornerRadiusBottomRight" format="dimension" />
+        <attr name="sl_cornerRadiusBottomLeft" format="dimension" />
+        <attr name="sl_cornerSmoothing" format="float" />
+
+        <!-- Shadow 1 -->
+        <attr name="sl_shadow1Type" format="enum">
+            <enum name="drop" value="0" />
+            <enum name="inner" value="1" />
+        </attr>
+        <attr name="sl_shadow1OffsetX" format="dimension" />
+        <attr name="sl_shadow1OffsetY" format="dimension" />
+        <attr name="sl_shadow1BlurRadius" format="dimension" />
+        <attr name="sl_shadow1SpreadRadius" format="dimension" />
+        <attr name="sl_shadow1Color" format="color" />
+        <attr name="sl_shadow1Enabled" format="boolean" />
+        <attr name="sl_shadow1BlendMode" format="enum">
+            <enum name="src_over" value="0" />
+            <enum name="multiply" value="1" />
+            <enum name="screen" value="2" />
+            <enum name="overlay" value="3" />
+        </attr>
+
+        <!-- Shadow 2 -->
+        <attr name="sl_shadow2Type" format="enum">
+            <enum name="drop" value="0" />
+            <enum name="inner" value="1" />
+        </attr>
+        <attr name="sl_shadow2OffsetX" format="dimension" />
+        <attr name="sl_shadow2OffsetY" format="dimension" />
+        <attr name="sl_shadow2BlurRadius" format="dimension" />
+        <attr name="sl_shadow2SpreadRadius" format="dimension" />
+        <attr name="sl_shadow2Color" format="color" />
+        <attr name="sl_shadow2Enabled" format="boolean" />
+        <attr name="sl_shadow2BlendMode" format="enum">
+            <enum name="src_over" value="0" />
+            <enum name="multiply" value="1" />
+            <enum name="screen" value="2" />
+            <enum name="overlay" value="3" />
+        </attr>
+
+        <!-- Gradient -->
+        <attr name="sl_gradientType" format="enum">
+            <enum name="linear" value="0" />
+            <enum name="radial" value="1" />
+            <enum name="sweep" value="2" />
+            <enum name="diamond" value="3" />
+        </attr>
+        <attr name="sl_gradientStartColor" format="color" />
+        <attr name="sl_gradientEndColor" format="color" />
+        <attr name="sl_gradientCenterColor" format="color" />
+        <attr name="sl_gradientAngle" format="float" />
+        <attr name="sl_gradientStartX" format="float" />
+        <attr name="sl_gradientStartY" format="float" />
+        <attr name="sl_gradientEndX" format="float" />
+        <attr name="sl_gradientEndY" format="float" />
+        <attr name="sl_gradientCenterX" format="float" />
+        <attr name="sl_gradientCenterY" format="float" />
+        <attr name="sl_gradientRadiusX" format="float" />
+        <attr name="sl_gradientRadiusY" format="float" />
+        <attr name="sl_gradientRotation" format="float" />
+        <attr name="sl_gradientOpacity" format="float" />
+
+        <!-- Solid background -->
+        <attr name="sl_solidBackgroundColor" format="color" />
+    </declare-styleable>
+
+</resources>
