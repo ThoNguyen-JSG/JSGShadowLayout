@@ -1,0 +1,405 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/demo_bg">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:title="@string/catalog_shadow_basic_title"
+        app:titleTextColor="@color/black"
+        app:navigationIcon="?attr/homeAsUpIndicator" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- ===== PRESETS SECTION ===== -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/section_presets"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="@color/demo_section_title" />
+
+            <!-- Presets grid: 2 columns -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <!-- Soft Drop -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:orientation="vertical"
+                    android:gravity="center_horizontal">
+
+                    <com.jsg.shadowlayout.JSGShadowLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="80dp"
+                        app:sl_cornerRadius="16dp"
+                        app:sl_solidBackgroundColor="@color/demo_card_bg"
+                        app:sl_shadow1Type="drop"
+                        app:sl_shadow1BlurRadius="12dp"
+                        app:sl_shadow1OffsetY="4dp"
+                        app:sl_shadow1Color="#40000000">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:text="@string/preset_soft_drop"
+                            android:textSize="13sp" />
+                    </com.jsg.shadowlayout.JSGShadowLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="blur=12, offset(0,4)"
+                        android:textSize="11sp"
+                        android:textColor="#99000000" />
+                </LinearLayout>
+
+                <!-- Hard Drop -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:orientation="vertical"
+                    android:gravity="center_horizontal">
+
+                    <com.jsg.shadowlayout.JSGShadowLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="80dp"
+                        app:sl_cornerRadius="16dp"
+                        app:sl_solidBackgroundColor="@color/demo_card_bg"
+                        app:sl_shadow1Type="drop"
+                        app:sl_shadow1BlurRadius="2dp"
+                        app:sl_shadow1OffsetX="4dp"
+                        app:sl_shadow1OffsetY="4dp"
+                        app:sl_shadow1Color="#80000000">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:text="@string/preset_hard_drop"
+                            android:textSize="13sp" />
+                    </com.jsg.shadowlayout.JSGShadowLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="blur=2, offset(4,4)"
+                        android:textSize="11sp"
+                        android:textColor="#99000000" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Row 2: Inner shadows -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="horizontal">
+
+                <!-- Inner Glow -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:orientation="vertical"
+                    android:gravity="center_horizontal">
+
+                    <com.jsg.shadowlayout.JSGShadowLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="80dp"
+                        app:sl_cornerRadius="16dp"
+                        app:sl_solidBackgroundColor="@color/demo_card_bg"
+                        app:sl_shadow1Type="inner"
+                        app:sl_shadow1BlurRadius="16dp"
+                        app:sl_shadow1Color="#60000000">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:text="@string/preset_inner_glow"
+                            android:textSize="13sp" />
+                    </com.jsg.shadowlayout.JSGShadowLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="inner, blur=16"
+                        android:textSize="11sp"
+                        android:textColor="#99000000" />
+                </LinearLayout>
+
+                <!-- Inner Inset -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:orientation="vertical"
+                    android:gravity="center_horizontal">
+
+                    <com.jsg.shadowlayout.JSGShadowLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="80dp"
+                        app:sl_cornerRadius="16dp"
+                        app:sl_solidBackgroundColor="@color/demo_card_bg"
+                        app:sl_shadow1Type="inner"
+                        app:sl_shadow1BlurRadius="4dp"
+                        app:sl_shadow1OffsetX="2dp"
+                        app:sl_shadow1OffsetY="2dp"
+                        app:sl_shadow1SpreadRadius="2dp"
+                        app:sl_shadow1Color="#50000000">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:text="@string/preset_inner_inset"
+                            android:textSize="13sp" />
+                    </com.jsg.shadowlayout.JSGShadowLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="inner, blur=4, offset(2,2), spread=2"
+                        android:textSize="11sp"
+                        android:textColor="#99000000" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ===== INTERACTIVE SECTION ===== -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:text="@string/section_interactive"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="@color/demo_section_title" />
+
+            <!-- Preview -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:padding="32dp">
+
+                <com.jsg.shadowlayout.JSGShadowLayout
+                    android:id="@+id/previewShadow"
+                    android:layout_width="match_parent"
+                    android:layout_height="120dp"
+                    app:sl_cornerRadius="16dp"
+                    app:sl_solidBackgroundColor="@color/demo_card_bg">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:text="@string/sample_content"
+                        android:textSize="16sp" />
+                </com.jsg.shadowlayout.JSGShadowLayout>
+            </FrameLayout>
+
+            <!-- Shadow Type Toggle -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/label_shadow_type"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/shadowTypeToggle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                app:singleSelection="true"
+                app:selectionRequired="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDrop"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_drop" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnInner"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_inner" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <!-- Offset X -->
+            <TextView
+                android:id="@+id/labelOffsetX"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:textSize="14sp" />
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/sliderOffsetX"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:valueFrom="-50"
+                android:valueTo="50"
+                android:value="0"
+                android:stepSize="1" />
+
+            <!-- Offset Y -->
+            <TextView
+                android:id="@+id/labelOffsetY"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="14sp" />
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/sliderOffsetY"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:valueFrom="-50"
+                android:valueTo="50"
+                android:value="4"
+                android:stepSize="1" />
+
+            <!-- Blur Radius -->
+            <TextView
+                android:id="@+id/labelBlur"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="14sp" />
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/sliderBlur"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:valueFrom="0"
+                android:valueTo="128"
+                android:value="12"
+                android:stepSize="1" />
+
+            <!-- Spread Radius -->
+            <TextView
+                android:id="@+id/labelSpread"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="14sp" />
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/sliderSpread"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:valueFrom="-20"
+                android:valueTo="50"
+                android:value="0"
+                android:stepSize="1" />
+
+            <!-- Shadow Color -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Color"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal">
+
+                <View
+                    android:id="@+id/colorBlack"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@color/shadow_black" />
+                <View
+                    android:id="@+id/colorGray"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@color/shadow_dark_gray" />
+                <View
+                    android:id="@+id/colorBlue"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@color/shadow_blue" />
+                <View
+                    android:id="@+id/colorRed"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@color/shadow_red" />
+                <View
+                    android:id="@+id/colorPurple"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@color/shadow_purple" />
+            </LinearLayout>
+
+            <!-- Alpha Slider -->
+            <TextView
+                android:id="@+id/labelAlpha"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textSize="14sp" />
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/sliderAlpha"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:valueFrom="0"
+                android:valueTo="100"
+                android:value="50"
+                android:stepSize="1" />
+
+            <!-- Enabled Switch -->
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/switchEnabled"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/label_enabled"
+                android:checked="true" />
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
