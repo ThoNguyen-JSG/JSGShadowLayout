@@ -22,32 +22,89 @@ import kotlin.math.max
 import kotlin.math.sin
 
 
+/**
+ * Render gradient background fills cho [JSGShadowLayout][com.jsg.shadowlayout.JSGShadowLayout].
+ *
+ * ### Loại gradient hỗ trợ
+ * - **LINEAR**: Sử dụng native [LinearGradient] — hardware-accelerated.
+ * - **RADIAL**: Sử dụng native [android.graphics.RadialGradient] + [Matrix] scale cho ellipse.
+ * - **SWEEP**: Sử dụng native [SweepGradient] + rotation.
+ * - **DIAMOND**: Per-pixel rendering vào bitmap (Chebyshev distance), dùng [BitmapShader].
+ *
+ * ### Caching
+ * Shader được cache trong [shaderCache] theo index. Chỉ re-create khi [isDirty] = true
+ * hoặc config/dimensions thay đổi. Diamond bitmap được track và recycle đúng cách.
+ *
+ * ### Clipping
+ * Gradient được vẽ qua [Path] từ [SuperellipsePath] — tự động clip theo rounded/superellipse shape.
+ *
+ * ### Bitmap size cap
+ * Diamond bitmap được giới hạn tối đa [MAX_BITMAP_DIMENSION]×[MAX_BITMAP_DIMENSION].
+ * [BitmapShader] tự stretch bitmap lên kích thước path khi vẽ.
+ *
+ * @param pathBuilder [SuperellipsePath] dùng chung với [ShadowRenderer] để chia sẻ path cache.
+ */
 class GradientRenderer(private val pathBuilder: SuperellipsePath = SuperellipsePath()) {
 
     companion object {
+        /** Kích thước bitmap tối đa (pixel) cho diamond gradient để tránh OOM. */
         private const val MAX_BITMAP_DIMENSION = 2048
     }
 
+    /** Cache shader + metadata, key = gradient index trong danh sách. */
     private val shaderCache = mutableMapOf<Int, ShaderCacheEntry>()
+
+    /** Flag đánh dấu cần re-create shader. */
     private var isDirty = true
 
     // Reusable objects to avoid per-frame allocations
     private val reusableBounds = RectF()
     private val reusablePaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
+    /**
+     * Đánh dấu renderer cần re-create shader ở frame tiếp theo.
+     * Gọi khi gradient config hoặc view size thay đổi.
+     */
     fun markDirty() {
         isDirty = true
     }
 
+    /**
+     * Xóa dirty flag sau khi drawing hoàn tất.
+     * Gọi ở cuối [JSGShadowLayout.onDraw][com.jsg.shadowlayout.JSGShadowLayout.onDraw].
+     */
     fun clearDirtyFlag() {
         isDirty = false
     }
 
+    /**
+     * Tạo hoặc lấy clip path cho view bounds hiện tại.
+     *
+     * Dùng để clip background drawable trong [JSGShadowLayout.onDraw].
+     *
+     * @param viewWidth Chiều rộng view (pixel).
+     * @param viewHeight Chiều cao view (pixel).
+     * @param cornerConfig Cấu hình bo góc.
+     * @return [Path] bo góc (có thể là cached instance).
+     */
     fun getClipPath(viewWidth: Int, viewHeight: Int, cornerConfig: CornerRadiusConfig): Path {
         reusableBounds.set(0f, 0f, viewWidth.toFloat(), viewHeight.toFloat())
         return pathBuilder.getOrBuildPath(reusableBounds, cornerConfig)
     }
 
+    /**
+     * Vẽ tất cả gradient layers lên canvas, clip theo corner config.
+     *
+     * Mỗi gradient layer được vẽ tuần tự với shader + opacity + blend mode riêng.
+     * Hỗ trợ stacking nhiều gradient layers (ví dụ: linear + radial overlay).
+     *
+     * @param canvas Canvas chính của view.
+     * @param viewWidth Chiều rộng view (pixel).
+     * @param viewHeight Chiều cao view (pixel).
+     * @param gradients Danh sách gradient configs cần render.
+     * @param cornerConfig Cấu hình bo góc cho clip path.
+     * @param isEditMode `true` = Android Studio preview (diamond fallback sang radial).
+     */
     fun drawGradients(
         canvas: Canvas,
         viewWidth: Int,
@@ -77,6 +134,17 @@ class GradientRenderer(private val pathBuilder: SuperellipsePath = SuperellipseP
         }
     }
 
+    /**
+     * Vẽ solid color background clip theo corner config.
+     *
+     * Thay thế cho [android.view.View.setBackgroundColor] khi cần bo góc superellipse.
+     *
+     * @param canvas Canvas chính.
+     * @param viewWidth Chiều rộng view (pixel).
+     * @param viewHeight Chiều cao view (pixel).
+     * @param color Màu ARGB.
+     * @param cornerConfig Cấu hình bo góc.
+     */
     fun drawSolidBackground(
         canvas: Canvas,
         viewWidth: Int,
@@ -94,6 +162,19 @@ class GradientRenderer(private val pathBuilder: SuperellipsePath = SuperellipseP
         canvas.drawPath(clipPath, reusablePaint)
     }
 
+    /**
+     * Lấy shader từ cache hoặc tạo mới theo [GradientConfig.type].
+     *
+     * Cache validity dựa trên: dirty flag, config equality, và dimensions.
+     * Khi tạo mới, bitmap cũ (nếu có) được recycle trước.
+     *
+     * @param index Vị trí gradient trong danh sách (cache key).
+     * @param config Cấu hình gradient.
+     * @param width Chiều rộng view (pixel).
+     * @param height Chiều cao view (pixel).
+     * @param isEditMode `true` = preview mode, diamond fallback sang radial.
+     * @return [Shader] hoặc null nếu không tạo được.
+     */
     private fun getOrCreateShader(
         index: Int, config: GradientConfig, width: Int, height: Int, isEditMode: Boolean
     ): Shader? {
@@ -126,6 +207,20 @@ class GradientRenderer(private val pathBuilder: SuperellipsePath = SuperellipseP
         return shader
     }
 
+    /**
+     * Tạo [LinearGradient] shader.
+     *
+     * Hỗ trợ 2 chế độ xác định hướng:
+     * - **Handle points**: Dùng startX/Y → endX/Y (normalized 0-1), phù hợp Figma export.
+     * - **Angle**: Chuyển đổi góc (degrees) sang start/end points qua [angleToPoints].
+     *
+     * Rotation chỉ áp dụng khi dùng angle mode (handle points đã encode rotation sẵn).
+     *
+     * @param config Cấu hình gradient.
+     * @param w Chiều rộng view (pixel).
+     * @param h Chiều cao view (pixel).
+     * @return [LinearGradient] shader sẵn sàng set vào Paint.
+     */
     private fun createLinearGradient(config: GradientConfig, w: Float, h: Float): LinearGradient {
         val colors = config.safeColors.toIntArray()
         val positions = config.safePositions?.toFloatArray()
@@ -148,8 +243,21 @@ class GradientRenderer(private val pathBuilder: SuperellipsePath = SuperellipseP
     }
 
     /**
-     * Creates a radial gradient using native [android.graphics.RadialGradient] with Matrix
-     * scaling for elliptical shapes and rotation support.
+     * Tạo radial gradient sử dụng native [android.graphics.RadialGradient] với [Matrix]
+     * scaling cho hình ellipse và hỗ trợ rotation.
+     *
+     * ### Logic
+     * 1. Tính radius = max(rx, ry) — RadialGradient yêu cầu 1 radius duy nhất (circle).
+     * 2. Nếu rx ≠ ry → áp dụng scale matrix để biến circle thành ellipse.
+     * 3. Nếu có rotation → postRotate trên matrix (sau scale).
+     *
+     * Phương pháp này tận dụng hardware-accelerated rendering của native shader,
+     * thay vì per-pixel CPU loop.
+     *
+     * @param config Cấu hình gradient (centerX/Y, radiusX/Y, rotation).
+     * @param w Chiều rộng view (pixel).
+     * @param h Chiều cao view (pixel).
+     * @return [Shader] (RadialGradient) sẵn sàng set vào Paint.
      */
     private fun createRadialGradient(config: GradientConfig, w: Float, h: Float): Shader {
         val colors = config.safeColors.toIntArray()
@@ -179,6 +287,18 @@ class GradientRenderer(private val pathBuilder: SuperellipsePath = SuperellipseP
         return gradient
     }
 
+    /**
+     * Tạo [SweepGradient] shader với rotation tùy chọn.
+     *
+     * Sweep gradient quét màu theo góc quanh tâm (centerX, centerY),
+     * bắt đầu từ 3 giờ và quay theo chiều kim đồng hồ.
+     * Rotation xoay toàn bộ gradient.
+     *
+     * @param config Cấu hình gradient (centerX/Y, rotation).
+     * @param w Chiều rộng view (pixel).
+     * @param h Chiều cao view (pixel).
+     * @return [SweepGradient] shader.
+     */
     private fun createSweepGradient(config: GradientConfig, w: Float, h: Float): SweepGradient {
         val colors = config.safeColors.toIntArray()
         val positions = config.safePositions?.toFloatArray()
@@ -196,7 +316,27 @@ class GradientRenderer(private val pathBuilder: SuperellipsePath = SuperellipseP
         return gradient
     }
 
-    /** Pre-renders diamond gradient to bitmap. Caller is responsible for lifecycle. */
+    /**
+     * Tạo diamond gradient bằng per-pixel rendering vào bitmap.
+     *
+     * ### Thuật toán
+     * Diamond gradient sử dụng **Chebyshev distance** (L∞ norm):
+     * ```
+     * dist = max(|dx/rx|, |dy/ry|)
+     * ```
+     * thay vì Euclidean distance (√(dx²+dy²)) của radial gradient.
+     * Kết quả: iso-contour hình thoi thay vì hình tròn.
+     *
+     * Hỗ trợ rotation bằng cách xoay tọa độ trước khi tính distance.
+     *
+     * Bitmap kích thước được cap tại [MAX_BITMAP_DIMENSION]. [BitmapShader] tự
+     * scale bitmap lên kích thước view khi vẽ qua drawPath.
+     *
+     * @param config Cấu hình gradient (centerX/Y, radiusX/Y, rotation, colors).
+     * @param width Chiều rộng view (pixel) — bitmap có thể nhỏ hơn nếu bị cap.
+     * @param height Chiều cao view (pixel).
+     * @return [Bitmap] ARGB_8888 chứa diamond gradient. Caller phải track và recycle.
+     */
     private fun createDiamondBitmap(config: GradientConfig, width: Int, height: Int): Bitmap {
         val bmpW = width.coerceAtMost(MAX_BITMAP_DIMENSION)
         val bmpH = height.coerceAtMost(MAX_BITMAP_DIMENSION)
@@ -231,6 +371,17 @@ class GradientRenderer(private val pathBuilder: SuperellipsePath = SuperellipseP
         return bitmap
     }
 
+    /**
+     * Chuyển đổi góc (degrees) sang 2 điểm start/end cho [LinearGradient].
+     *
+     * Gradient line đi qua tâm bounds, kéo dài đến cạnh ở cả 2 phía.
+     * Sử dụng projection: halfDiag = (|cos|×w + |sin|×h) / 2.
+     *
+     * @param angleDeg Góc tính bằng độ. 0 = trái→phải.
+     * @param w Chiều rộng (pixel).
+     * @param h Chiều cao (pixel).
+     * @return FloatArray [startX, startY, endX, endY].
+     */
     private fun angleToPoints(angleDeg: Float, w: Float, h: Float): FloatArray {
         val rad = Math.toRadians(angleDeg.toDouble())
         val cos = cos(rad).toFloat()
@@ -244,6 +395,17 @@ class GradientRenderer(private val pathBuilder: SuperellipsePath = SuperellipseP
         )
     }
 
+    /**
+     * Nội suy màu tại vị trí [pos] trên gradient color ramp.
+     *
+     * Tìm 2 color stops bao quanh [pos], rồi lerp tuyến tính giữa chúng.
+     * Clamp tại stop đầu/cuối nếu [pos] nằm ngoài range.
+     *
+     * @param pos Vị trí trên gradient [0, 1].
+     * @param colors Mảng màu ARGB tại mỗi stop.
+     * @param positions Mảng vị trí stop [0, 1], cùng kích thước với [colors].
+     * @return Màu ARGB đã nội suy.
+     */
     private fun interpolateColor(pos: Float, colors: IntArray, positions: FloatArray): Int {
         if (pos <= positions[0]) return colors[0]
         if (pos >= positions[positions.size - 1]) return colors[colors.size - 1]
@@ -257,6 +419,16 @@ class GradientRenderer(private val pathBuilder: SuperellipsePath = SuperellipseP
         return colors.last()
     }
 
+    /**
+     * Nội suy tuyến tính giữa 2 màu ARGB theo [fraction].
+     *
+     * Nội suy từng channel (A, R, G, B) riêng biệt trong color space sRGB.
+     *
+     * @param c1 Màu bắt đầu (ARGB).
+     * @param c2 Màu kết thúc (ARGB).
+     * @param fraction Tỉ lệ nội suy [0, 1]. 0 = c1, 1 = c2.
+     * @return Màu ARGB đã nội suy.
+     */
     private fun lerpColor(c1: Int, c2: Int, fraction: Float): Int {
         val a = lerp(Color.alpha(c1), Color.alpha(c2), fraction)
         val r = lerp(Color.red(c1), Color.red(c2), fraction)
@@ -265,18 +437,45 @@ class GradientRenderer(private val pathBuilder: SuperellipsePath = SuperellipseP
         return Color.argb(a, r, g, b)
     }
 
+    /**
+     * Nội suy tuyến tính giữa 2 giá trị integer.
+     *
+     * @param a Giá trị bắt đầu.
+     * @param b Giá trị kết thúc.
+     * @param f Tỉ lệ [0, 1].
+     * @return Giá trị đã nội suy, truncated về Int.
+     */
     private fun lerp(a: Int, b: Int, f: Float): Int = (a + (b - a) * f).toInt()
 
+    /**
+     * Recycle tất cả bitmap trong shader cache và đánh dấu dirty.
+     *
+     * Gọi trong [JSGShadowLayout.onDetachedFromWindow][com.jsg.shadowlayout.JSGShadowLayout.onDetachedFromWindow].
+     */
     fun recycleBitmaps() {
         shaderCache.values.forEach { it.recycleBitmaps() }
         shaderCache.clear()
         isDirty = true
     }
 
+    /**
+     * Xóa path cache trong [pathBuilder].
+     * Gọi khi view size hoặc corner config thay đổi.
+     */
     fun invalidatePathCache() {
         pathBuilder.invalidateCache()
     }
 
+    /**
+     * Cache entry chứa shader đã tạo + metadata để kiểm tra validity.
+     *
+     * @property shader Shader đã tạo (LinearGradient, RadialGradient, SweepGradient, hoặc BitmapShader).
+     * @property config [GradientConfig] đã dùng để tạo shader (để so sánh khi check cache).
+     * @property width Chiều rộng view tại thời điểm tạo shader.
+     * @property height Chiều cao view tại thời điểm tạo shader.
+     * @property offscreenBitmap Bitmap được tạo cho diamond gradient (hoặc null cho gradient khác).
+     *   Cần được recycle khi entry bị thay thế.
+     */
     private data class ShaderCacheEntry(
         val shader: Shader,
         val config: GradientConfig,
@@ -284,6 +483,10 @@ class GradientRenderer(private val pathBuilder: SuperellipsePath = SuperellipseP
         val height: Int,
         val offscreenBitmap: Bitmap? = null
     ) {
+        /**
+         * Recycle bitmap nếu có và chưa bị recycle.
+         * Gọi trước khi thay thế entry trong cache.
+         */
         fun recycleBitmaps() {
             offscreenBitmap?.takeIf { !it.isRecycled }?.recycle()
         }
