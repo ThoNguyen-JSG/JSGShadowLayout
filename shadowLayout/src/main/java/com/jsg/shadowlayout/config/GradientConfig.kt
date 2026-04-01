@@ -35,17 +35,17 @@ data class GradientConfig(
     val radiusY: Float = 0.5f,
     val rotation: Float = 0f
 ) {
-    val safeColors: List<Int> = colors.toList()
-    val safePositions: List<Float>? = positions?.toList()
-
     init {
-        require(safeColors.size >= 2) { "GradientConfig requires at least 2 colors, got ${safeColors.size}" }
-        safePositions?.let {
-            require(it.size == safeColors.size) {
-                "positions.size (${it.size}) must equal colors.size (${safeColors.size})"
+        require(colors.size >= 2) { "GradientConfig requires at least 2 colors, got ${colors.size}" }
+        positions?.let {
+            require(it.size == colors.size) {
+                "positions.size (${it.size}) must equal colors.size (${colors.size})"
             }
         }
     }
+
+    val safeColors: List<Int> get() = colors
+    val safePositions: List<Float>? get() = positions
 
     val clampedOpacity: Float get() = opacity.coerceIn(0f, 1f)
 }
