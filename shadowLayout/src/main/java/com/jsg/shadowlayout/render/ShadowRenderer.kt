@@ -125,8 +125,11 @@ class ShadowRenderer {
 
             val clipPath = pathBuilder.getOrBuildPath(reusableBounds, cornerConfig)
 
-            // Use saveLayer + clipPath + DST_IN for anti-aliased rounded clipping
-            val saveCount = canvas.saveLayer(reusableBounds, null)
+            // Use saveLayer with blend mode for compositing back to canvas
+            val layerPaint = if (config.blendMode != SglBlendMode.SRC_OVER) {
+                Paint().apply { xfermode = config.blendMode.toXfermode() }
+            } else null
+            val saveCount = canvas.saveLayer(reusableBounds, layerPaint)
 
             // First draw the rounded shape as the mask (DST)
             reusableEditPaint.reset()
@@ -136,7 +139,6 @@ class ShadowRenderer {
 
             // Then draw the inner shadow bitmap with SRC_IN (keeps SRC where DST has alpha)
             reusableDrawPaint.reset()
-            // ARGB_8888: color already baked into bitmap
             reusableDrawPaint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
             canvas.drawBitmap(entry.bitmap, 0f, 0f, reusableDrawPaint)
 
