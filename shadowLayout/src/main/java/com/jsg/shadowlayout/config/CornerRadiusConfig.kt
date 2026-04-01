@@ -19,13 +19,14 @@ data class CornerRadiusConfig(
         clampedTopLeft > 0f || clampedTopRight > 0f ||
             clampedBottomRight > 0f || clampedBottomLeft > 0f
 
-    /** Pre-computed radii array for [Path.addRoundRect]. Callers must not mutate. */
-    val radiiArray: FloatArray = floatArrayOf(
-        clampedTopLeft, clampedTopLeft,
-        clampedTopRight, clampedTopRight,
-        clampedBottomRight, clampedBottomRight,
-        clampedBottomLeft, clampedBottomLeft
-    )
+    /** Pre-computed radii array for [Path.addRoundRect]. Returns a defensive copy. */
+    val radiiArray: FloatArray
+        get() = floatArrayOf(
+            clampedTopLeft, clampedTopLeft,
+            clampedTopRight, clampedTopRight,
+            clampedBottomRight, clampedBottomRight,
+            clampedBottomLeft, clampedBottomLeft
+        )
 
     fun toRadiiArray(): FloatArray = radiiArray
 
