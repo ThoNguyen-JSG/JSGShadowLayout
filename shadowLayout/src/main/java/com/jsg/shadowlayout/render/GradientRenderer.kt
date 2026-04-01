@@ -20,7 +20,6 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 
 class GradientRenderer {
@@ -109,17 +108,11 @@ class GradientRenderer {
         var offscreenBitmap: Bitmap? = null
         val shader = when (config.type) {
             GradientType.LINEAR -> createLinearGradient(config, width.toFloat(), height.toFloat())
-            GradientType.RADIAL -> {
-                val result = createRadialGradient(config, width.toFloat(), height.toFloat())
-                offscreenBitmap = result.second
-                result.first
-            }
+            GradientType.RADIAL -> createRadialGradient(config, width.toFloat(), height.toFloat())
             GradientType.SWEEP -> createSweepGradient(config, width.toFloat(), height.toFloat())
             GradientType.DIAMOND -> {
                 if (isEditMode) {
-                    val result = createRadialGradient(config, width.toFloat(), height.toFloat())
-                    offscreenBitmap = result.second
-                    result.first
+                    createRadialGradient(config, width.toFloat(), height.toFloat())
                 } else {
                     offscreenBitmap = createDiamondBitmap(config, width, height)
                     BitmapShader(offscreenBitmap!!, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
@@ -153,60 +146,35 @@ class GradientRenderer {
     }
 
     /**
-     * Creates a radial gradient using BitmapShader for per-pixel rendering.
-     *
-     * Two modes:
-     * 1. **SVG matrix mode** (when [GradientConfig.svgMatrix] is set): Uses the exact Figma
-     *    gradientTransform matrix for pixel-perfect rendering, including shear.
-     *    This is the only way to match Figma's rotated/sheared radial gradients.
-     *
-     * 2. **CSS mode** (default): Uses centerX/Y, radiusX/Y, rotation to compute
-     *    elliptical distance: `d = sqrt((dx/rx)² + (dy/ry)²)`.
-     *    Matches CSS `radial-gradient()` exactly, but CSS is a lossy approximation
-     *    of Figma's affine gradients.
+     * Creates a radial gradient using native [android.graphics.RadialGradient] with Matrix
+     * scaling for elliptical shapes and rotation support.
      */
-    private fun createRadialGradient(config: GradientConfig, w: Float, h: Float): Pair<Shader, Bitmap> {
+    private fun createRadialGradient(config: GradientConfig, w: Float, h: Float): Shader {
         val colors = config.safeColors.toIntArray()
         val positions = config.safePositions?.toFloatArray()
-            ?: FloatArray(colors.size) { it.toFloat() / (colors.size - 1) }
 
-        val width = w.toInt().coerceAtLeast(1)
-        val height = h.toInt().coerceAtLeast(1)
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val cx = config.centerX * w
+        val cy = config.centerY * h
+        val rx = (config.radiusX * w).coerceAtLeast(1f)
+        val ry = (config.radiusY * h).coerceAtLeast(1f)
+        val radius = max(rx, ry)
 
-        val pixels = IntArray(width * height)
-        fillRadialPixels(pixels, width, height, config, colors, positions)
-        bitmap.setPixels(pixels, 0, width, 0, 0, width, height)
-        return Pair(BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP), bitmap)
-    }
+        val gradient = android.graphics.RadialGradient(
+            cx, cy, radius, colors, positions, Shader.TileMode.CLAMP
+        )
 
-    /** Fills pixels using center/radius/rotation parameters. */
-    private fun fillRadialPixels(
-        pixels: IntArray, width: Int, height: Int,
-        config: GradientConfig, colors: IntArray, positions: FloatArray
-    ) {
-        val cx = config.centerX * width
-        val cy = config.centerY * height
-        val rx = (config.radiusX * width).coerceAtLeast(1f)
-        val ry = (config.radiusY * height).coerceAtLeast(1f)
-        val cosR = cos(Math.toRadians(config.rotation.toDouble())).toFloat()
-        val sinR = sin(Math.toRadians(config.rotation.toDouble())).toFloat()
-
-        for (y in 0 until height) {
-            for (x in 0 until width) {
-                var dx = x.toFloat() - cx
-                var dy = y.toFloat() - cy
-                if (config.rotation != 0f) {
-                    val rdx = dx * cosR + dy * sinR
-                    val rdy = -dx * sinR + dy * cosR
-                    dx = rdx
-                    dy = rdy
-                }
-                val dist = sqrt((dx / rx) * (dx / rx) + (dy / ry) * (dy / ry))
-                    .coerceIn(0f, 1f)
-                pixels[y * width + x] = interpolateColor(dist, colors, positions)
+        if (rx != ry || config.rotation != 0f) {
+            val matrix = Matrix()
+            if (rx != ry) {
+                matrix.setScale(rx / radius, ry / radius, cx, cy)
             }
+            if (config.rotation != 0f) {
+                matrix.postRotate(config.rotation, cx, cy)
+            }
+            gradient.setLocalMatrix(matrix)
         }
+
+        return gradient
     }
 
     private fun createSweepGradient(config: GradientConfig, w: Float, h: Float): SweepGradient {
