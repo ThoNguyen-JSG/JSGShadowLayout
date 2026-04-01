@@ -28,13 +28,11 @@ import kotlin.math.max
 import kotlin.math.sin
 
 
-class ShadowRenderer {
+class ShadowRenderer(private val pathBuilder: SuperellipsePath = SuperellipsePath()) {
 
     companion object {
         private const val MAX_BITMAP_DIMENSION = 2048
     }
-
-    private val pathBuilder = SuperellipsePath()
 
     private val dropShadowCache = mutableMapOf<Int, ShadowBitmapEntry>()
     private val innerShadowCache = mutableMapOf<Int, ShadowBitmapEntry>()

@@ -22,13 +22,11 @@ import kotlin.math.max
 import kotlin.math.sin
 
 
-class GradientRenderer {
+class GradientRenderer(private val pathBuilder: SuperellipsePath = SuperellipsePath()) {
 
     companion object {
         private const val MAX_BITMAP_DIMENSION = 2048
     }
-
-    private val pathBuilder = SuperellipsePath()
 
     private val shaderCache = mutableMapOf<Int, ShaderCacheEntry>()
     private var isDirty = true

@@ -24,8 +24,9 @@ class JSGShadowLayout : FrameLayout {
     private var solidBgColor: Int? = null
     private var bgDrawable: android.graphics.drawable.Drawable? = null
 
-    private val shadowRenderer = ShadowRenderer()
-    private val gradientRenderer = GradientRenderer()
+    private val sharedPathBuilder = com.jsg.shadowlayout.render.SuperellipsePath()
+    private val shadowRenderer = ShadowRenderer(sharedPathBuilder)
+    private val gradientRenderer = GradientRenderer(sharedPathBuilder)
 
     private var isBatchUpdate = false
 
@@ -248,9 +249,8 @@ class JSGShadowLayout : FrameLayout {
 
     private fun markAllDirty() {
         shadowRenderer.markDirty()
-        shadowRenderer.invalidatePathCache()
         gradientRenderer.markDirty()
-        gradientRenderer.invalidatePathCache()
+        sharedPathBuilder.invalidateCache()
     }
 
     // ==================== Shadow API ====================
