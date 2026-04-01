@@ -34,7 +34,9 @@ data class ShadowConfig(
     }
 
     fun isInvisible(): Boolean =
-        !enabled || (blurRadius <= 0f && spreadRadius == 0f)
+        !enabled ||
+            (!hasGradient && Color.alpha(color) == 0) ||
+            (blurRadius <= 0f && spreadRadius == 0f && offsetX == 0f && offsetY == 0f)
 
     companion object {
         const val MAX_BLUR_RADIUS = 128f
