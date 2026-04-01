@@ -103,25 +103,31 @@ class GradientRenderer {
             return existing.shader
         }
 
-        // Recycle old diamond bitmap if replacing
-        existing?.diamondBitmap?.recycle()
+        // Recycle old bitmaps if replacing
+        existing?.recycleBitmaps()
 
-        var diamondBitmap: Bitmap? = null
+        var offscreenBitmap: Bitmap? = null
         val shader = when (config.type) {
             GradientType.LINEAR -> createLinearGradient(config, width.toFloat(), height.toFloat())
-            GradientType.RADIAL -> createRadialGradient(config, width.toFloat(), height.toFloat())
+            GradientType.RADIAL -> {
+                val result = createRadialGradient(config, width.toFloat(), height.toFloat())
+                offscreenBitmap = result.second
+                result.first
+            }
             GradientType.SWEEP -> createSweepGradient(config, width.toFloat(), height.toFloat())
             GradientType.DIAMOND -> {
                 if (isEditMode) {
-                    createRadialGradient(config, width.toFloat(), height.toFloat())
+                    val result = createRadialGradient(config, width.toFloat(), height.toFloat())
+                    offscreenBitmap = result.second
+                    result.first
                 } else {
-                    diamondBitmap = createDiamondBitmap(config, width, height)
-                    BitmapShader(diamondBitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+                    offscreenBitmap = createDiamondBitmap(config, width, height)
+                    BitmapShader(offscreenBitmap!!, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
                 }
             }
         }
 
-        shaderCache[index] = ShaderCacheEntry(shader, config, width, height, diamondBitmap)
+        shaderCache[index] = ShaderCacheEntry(shader, config, width, height, offscreenBitmap)
         return shader
     }
 
@@ -159,7 +165,7 @@ class GradientRenderer {
      *    Matches CSS `radial-gradient()` exactly, but CSS is a lossy approximation
      *    of Figma's affine gradients.
      */
-    private fun createRadialGradient(config: GradientConfig, w: Float, h: Float): Shader {
+    private fun createRadialGradient(config: GradientConfig, w: Float, h: Float): Pair<Shader, Bitmap> {
         val colors = config.safeColors.toIntArray()
         val positions = config.safePositions?.toFloatArray()
             ?: FloatArray(colors.size) { it.toFloat() / (colors.size - 1) }
@@ -171,7 +177,7 @@ class GradientRenderer {
         val pixels = IntArray(width * height)
         fillRadialPixels(pixels, width, height, config, colors, positions)
         bitmap.setPixels(pixels, 0, width, 0, 0, width, height)
-        return BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+        return Pair(BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP), bitmap)
     }
 
     /** Fills pixels using center/radius/rotation parameters. */
@@ -290,7 +296,7 @@ class GradientRenderer {
     private fun lerp(a: Int, b: Int, f: Float): Int = (a + (b - a) * f).toInt()
 
     fun recycleBitmaps() {
-        shaderCache.values.forEach { it.diamondBitmap?.recycle() }
+        shaderCache.values.forEach { it.recycleBitmaps() }
         shaderCache.clear()
         isDirty = true
     }
@@ -304,6 +310,10 @@ class GradientRenderer {
         val config: GradientConfig,
         val width: Int,
         val height: Int,
-        val diamondBitmap: Bitmap? = null
-    )
+        val offscreenBitmap: Bitmap? = null
+    ) {
+        fun recycleBitmaps() {
+            offscreenBitmap?.takeIf { !it.isRecycled }?.recycle()
+        }
+    }
 }
