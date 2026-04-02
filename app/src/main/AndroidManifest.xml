@@ -19,41 +19,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity
-            android:name=".ShadowBasicActivity"
-            android:label="@string/catalog_shadow_basic_title"
-            android:parentActivityName=".MainActivity"
-            android:theme="@style/Theme.JSGShadowLayout.Child" />
-        <activity
-            android:name=".ShadowAdvancedActivity"
-            android:label="@string/catalog_shadow_advanced_title"
-            android:parentActivityName=".MainActivity"
-            android:theme="@style/Theme.JSGShadowLayout.Child" />
-        <activity
-            android:name=".GradientActivity"
-            android:label="@string/catalog_gradient_title"
-            android:parentActivityName=".MainActivity"
-            android:theme="@style/Theme.JSGShadowLayout.Child" />
-        <activity
-            android:name=".CornerRadiusActivity"
-            android:label="@string/catalog_corner_title"
-            android:parentActivityName=".MainActivity"
-            android:theme="@style/Theme.JSGShadowLayout.Child" />
-        <activity
-            android:name=".BackgroundActivity"
-            android:label="@string/catalog_background_title"
-            android:parentActivityName=".MainActivity"
-            android:theme="@style/Theme.JSGShadowLayout.Child" />
-        <activity
-            android:name=".ProgrammaticApiActivity"
-            android:label="@string/catalog_api_title"
-            android:parentActivityName=".MainActivity"
-            android:theme="@style/Theme.JSGShadowLayout.Child" />
-        <activity
-            android:name=".CombinedShowcaseActivity"
-            android:label="@string/catalog_showcase_title"
-            android:parentActivityName=".MainActivity"
-            android:theme="@style/Theme.JSGShadowLayout.Child" />
     </application>
 
 </manifest>
