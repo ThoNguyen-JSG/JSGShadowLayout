@@ -68,6 +68,9 @@
         <attr name="sl_gradientRotation" format="float" />
         <attr name="sl_gradientOpacity" format="float" />
 
+        <!-- Background drawable -->
+        <attr name="sl_bgDrawable" format="reference" />
+
         <!-- Solid background -->
         <attr name="sl_solidBackgroundColor" format="color" />
     </declare-styleable>

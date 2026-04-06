@@ -158,7 +158,8 @@ class JSGShadowLayout : FrameLayout {
      * 3. **Shadow 2**: Tương tự shadow 1 nhưng dùng prefix `sl_shadow2*`.
      * 4. **Gradient**: Yêu cầu cả `sl_gradientStartColor` VÀ `sl_gradientEndColor`.
      *    `sl_gradientCenterColor` tùy chọn (tạo 3-stop gradient).
-     * 5. **Solid background**: `sl_solidBackgroundColor`.
+     * 5. **Background drawable**: `sl_bgDrawable` — mutually exclusive với gradient và solid color.
+     * 6. **Solid background**: `sl_solidBackgroundColor` — mutually exclusive với gradient và drawable.
      *
      * @param context Context để obtain styled attributes.
      * @param attrs AttributeSet từ XML layout.
@@ -250,9 +251,18 @@ class JSGShadowLayout : FrameLayout {
                 )
             }
 
-            // Solid background
+            // Background drawable (mutually exclusive with gradient & solid color)
+            if (a.hasValue(R.styleable.JSGShadowLayout_sl_bgDrawable)) {
+                bgDrawable = a.getDrawable(R.styleable.JSGShadowLayout_sl_bgDrawable)
+                gradients.clear()
+                solidBgColor = null
+            }
+
+            // Solid background (mutually exclusive with gradient & drawable)
             if (a.hasValue(R.styleable.JSGShadowLayout_sl_solidBackgroundColor)) {
                 solidBgColor = a.getColor(R.styleable.JSGShadowLayout_sl_solidBackgroundColor, 0)
+                bgDrawable = null
+                gradients.clear()
             }
         } finally {
             a.recycle()
