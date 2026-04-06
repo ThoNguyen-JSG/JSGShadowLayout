@@ -66,7 +66,7 @@ Built for **Figma-to-Android** workflows: supports handle points, elliptical rad
 | Superellipse Corners | Yes | Yes | iOS-style smooth corners (squircle) |
 | Blend Modes | Yes | Yes | SRC_OVER, MULTIPLY, SCREEN, OVERLAY |
 | Solid Background | Yes | Yes | Clipped to corner shape |
-| Background Drawable | No | Yes | Image/vector clipped to corner shape |
+| Background Drawable | Yes | Yes | Image/vector clipped to corner shape |
 | Ripple Foreground | No | Yes | Corner-aware ripple effect |
 | Batch Update | No | Yes | Group changes for single invalidation |
 
@@ -235,7 +235,8 @@ Same attributes as Shadow 1 with `sl_shadow2*` prefix.
 
 | Attribute | Format | Default | Description |
 |---|---|---|---|
-| `sl_solidBackgroundColor` | color | *(none)* | Solid background, clipped to corner shape |
+| `sl_bgDrawable` | reference | *(none)* | Background drawable (`@drawable/...`), clipped to corner shape. Mutually exclusive with gradient and solid color |
+| `sl_solidBackgroundColor` | color | *(none)* | Solid background, clipped to corner shape. Mutually exclusive with gradient and drawable |
 
 ---
 
