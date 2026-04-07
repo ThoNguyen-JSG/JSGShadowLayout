@@ -59,7 +59,7 @@ class GradientRenderer(private val pathBuilder: SuperellipsePath = SuperellipseP
 
     // Reusable objects to avoid per-frame allocations
     private val reusableBounds = RectF()
-    private val reusablePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val reusablePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG or Paint.FILTER_BITMAP_FLAG)
 
     /**
      * Đánh dấu renderer cần re-create shader ở frame tiếp theo.
@@ -123,6 +123,10 @@ class GradientRenderer(private val pathBuilder: SuperellipsePath = SuperellipseP
 
             reusablePaint.reset()
             reusablePaint.isAntiAlias = true
+            // Enable dithering to avoid visible banding on gradients, especially on
+            // translucent windows where the framebuffer may fall back to 16-bit.
+            reusablePaint.isDither = true
+            reusablePaint.isFilterBitmap = true
             reusablePaint.shader = shader
             reusablePaint.alpha = (config.clampedOpacity * 255).toInt()
             // Only set xfermode for non-default blend modes; SRC_OVER is Canvas default
@@ -158,6 +162,7 @@ class GradientRenderer(private val pathBuilder: SuperellipsePath = SuperellipseP
 
         reusablePaint.reset()
         reusablePaint.isAntiAlias = true
+        reusablePaint.isDither = true
         reusablePaint.color = color
         canvas.drawPath(clipPath, reusablePaint)
     }
