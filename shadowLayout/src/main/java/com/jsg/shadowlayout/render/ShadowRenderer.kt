@@ -60,6 +60,16 @@ class ShadowRenderer(private val pathBuilder: SuperellipsePath = SuperellipsePat
     companion object {
         /** Kích thước bitmap tối đa (pixel) cho mỗi chiều để tránh OOM. */
         private const val MAX_BITMAP_DIMENSION = 2048
+
+        /**
+         * Hệ số nới padding cho đuôi Gaussian của [BlurMaskFilter].
+         *
+         * [BlurMaskFilter] (NORMAL) có sigma ≈ 0.577 × blurRadius, đuôi Gaussian chỉ tắt hẳn
+         * sau ~3·sigma ≈ 1.73 × blurRadius. Nếu padding = 1·blurRadius thì tại mép bitmap đuôi blur
+         * vẫn còn ~4–8% cường độ và bị cắt phẳng → tạo cạnh chữ nhật cứng (vệt ngang) quanh drop shadow.
+         * Nới lên 1.5× để residual tại biên bitmap còn <0.5% (vô hình), bóng tản mượt hết cỡ.
+         */
+        private const val BLUR_TAIL_FACTOR = 1.5f
     }
 
     /** Cache bitmap cho drop shadows, key = shadow index trong danh sách. */
@@ -266,7 +276,8 @@ class ShadowRenderer(private val pathBuilder: SuperellipsePath = SuperellipsePat
 
         val blur = config.clampedBlurRadius()
         val spread = config.spreadRadius
-        val padding = blur + abs(spread) + maxOf(abs(config.offsetX), abs(config.offsetY))
+        // padding phải đủ chứa đuôi Gaussian (xem BLUR_TAIL_FACTOR), nếu không đuôi blur bị mép bitmap cắt cứng.
+        val padding = blur * BLUR_TAIL_FACTOR + abs(spread) + maxOf(abs(config.offsetX), abs(config.offsetY))
 
         val rawWidth = ceil(viewBounds.width() + 2 * padding).toInt()
         val rawHeight = ceil(viewBounds.height() + 2 * padding).toInt()
